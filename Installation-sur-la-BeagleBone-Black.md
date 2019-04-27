@@ -1,49 +1,50 @@
+
 # Installation sur la BeagleBone Black
 Cette page décrit l'installation du code sur la BeagleBone Black avec Debian 9.x. Pour d'autres systèmes d'exploitation, les étapes sont similaires mais des adaptations sont nécéssaires.
 
 ## Installer Debian 9.X
 
-_Cette partie tente de résumer la documentation officielle présente [ici](https://beagleboard.org/getting-started)._
+_Cette section s'appuie sur [cet article](https://beagleboard.org/getting-started)._
 
-Télécharger l'image de debian sur [https://beagleboard.org/latest-images](https://beagleboard.org/latest-images). Prendre la version IoT pour éviter l'installation d'interface graphique.
+- Télécharger l'image IoT (sans interface graphique) de Debian sur [https://beagleboard.org/latest-images](https://beagleboard.org/latest-images).
+- Mettre l'image sur la carte SD à l'aide d'[Etcher](https://www.balena.io/etcher/) par exemple.
+- Placer la carte SD dans la BeagleBone, et la brancher pour l'allumer !
 
-Mettre l'image sur la carte SD à l'aide d'[Etcher](https://www.balena.io/etcher/) par exemple.
-
-Placer la carte dans la BeagleBone, et la brancher pour l'allumer !
-
-**Note :** il est possible d'installer une image configurée avec ROS directement, voir ici : [https://elinux.org/Beagleboard:BeagleBoneBlack_Debian](https://elinux.org/Beagleboard:BeagleBoneBlack_Debian#ROS_.28ROS_Melodic_Morenia.29_-_Weekly). L'utilisation de cette image évite probablement l'étape _Installer ROS_ mais n'a pas été utilisée ici.
+**Note :** il est possible d'installer une image configurée avec ROS directement qui permet d'éviter l'étape _Installer ROS_  : [https://elinux.org/Beagleboard:BeagleBoneBlack_Debian](https://elinux.org/Beagleboard:BeagleBoneBlack_Debian#ROS_.28ROS_Melodic_Morenia.29_-_Weekly).
 
 ### Se connecter à la carte
-Il est possible de se connecter à la carte à l'aide d'un cable USB (sur le port à coté du port ethernet). Un disque "BeagleBone Getting Started" devient alors disponible.
+Il est possible de se connecter à la carte à l'aide d'un câble USB (sur le port à coté du port Ethernet).
 
-Pour se connecter en SSH il faut s'assurer que notre addresse ip est bien configurée sur la connection USB : `ip = 192.168.7.1 et masque = 255.255.255.252`, par défaut cette addresse est donnée par la beagle.
+La carte agit alors comme une clef USB et fournisseur réseau (on peut accéder à un disque avec des pages web d'aide et un réseau Ethernet est créé).
 
-Il est alors possible d'interagir avec la beagle à l'addresse 192.168.7.2. Les identifiants SSH par défaut sont:
-* username : debian
-* password : temppwd
+Pour se connecter en SSH il faut s'assurer que notre adresse IP est bien configurée sur la connexion USB : `ip = 192.168.7.1 et masque = 255.255.255.252`, par défaut cette adresse est donnée par la beagle.
+
+Il est alors possible d'interagir avec la beagle à l’adresse 192.168.7.2. Les identifiants SSH par défaut sont:
+* **nom d'utilisateur :** debian
+* **mot de passe :** temppwd
 
 ### Accèder à internet
 
-_Pour un tutoriel complet et imagé sous windows, voir [ici](https://www.digikey.com/en/maker/blogs/how-to-connect-a-beaglebone-black-to-the-internet-using-usb)_
+_Pour un tutoriel complet et imagé sous Windows, voir [ici](https://www.digikey.com/en/maker/blogs/how-to-connect-a-beaglebone-black-to-the-internet-using-usb)_
+_Pour un tutoriel sous Linux, voir [ici](https://elementztechblog.wordpress.com/2014/12/22/sharing-internet-using-network-over-usb-in-beaglebone-black/)_
 
-Sous Windows, il faut configurer un partage de connection depuis une autre interface vers l'interface USB. Cela peut se faire depuis les connexions réseau du panneau de configuration (sous windows 10 : **modifier les options d'adaptateur** dans les paramètres réseau).
-Pour ce faire faire un clic droit sur l'interface disposant d'une connexion internet, puis **Priopriétés** > **Partage** > **Autoriser d'autres utilisateurs du réseau à se connecter via la connexion de cet ordinateur**. Si l'option est présente, mettre la connexion réseau domestique sur l'interface USB (**Ethernet xxx** par défaut).
+Il est tout d'abord nécessaire de partager la connexion via le cable USB, cela peut se faire relativement facilement sous windows (voir les étapes de configurations de windows [dans l'article ci-dessus](https://www.digikey.com/en/maker/blogs/how-to-connect-a-beaglebone-black-to-the-internet-using-usb).
 
 La beagle peut se connecter à internet avec un peu de configuration supplémentaire (valable jusqu'au reboot) : 
-```sh
-echo "nameserver 8.8.8.8" > /etc/resolv.conf
-route add default gw 192.168.7.1
+```bash
+sudo sh -c 'echo "nameserver 8.8.8.8" > /etc/resolv.conf'
+sudo route add default gw 192.168.7.1
 ```
 
 ### Mettre à jour la beagle
-Pour la suite, il est préférable d'avoir les paquets les plus à jour possible, pour mettre à jour les paquets on peut simplement faire :
-```sh
+Pour la suite, il est préférable d'avoir les paquets les plus à jour possible, pour mettre à jour les paquets on peut simplement utiliser apt-get.
+```bash
 sudo apt-get update
 sudo apt-get upgrade
 ```
 
 Il est aussi important de mettre à jour le **bootloader uboot**, pour ce faire on peut procéder aux commandes suivantes
-```sh
+```bash
 # Mise à jour des scripts
 cd /opt/scripts/tools/
 git pull
@@ -55,14 +56,77 @@ sudo ./update_bootloader.sh
 
 ## Installer ROS
 
-Cette étape peut être passée pour une image contenant déjà ROS.
+_Cette étape peut être passée pour une image contenant déjà ROS._
+
+### Via les paquets debian (paquets upstream)
+Certains paquets sont directement présents dans les repos de debian, ne nécessitant pas l'ajout du repo de ROS. Pour l'installer, il faut simplement utiliser `sudo apt-get install ros-base-dev`.
+
+### Via les paquets officiels
+Voir cet article : [http://wiki.ros.org/Installation/Debian](http://wiki.ros.org/Installation/Debian)
 
 ## Configurer le bus CAN
-[https://www.thomas-wedemeyer.de/beaglebone-canbus-python.html](https://www.thomas-wedemeyer.de/beaglebone-canbus-python.html)
+_Cette section s'appuie sur [cet article](https://www.thomas-wedemeyer.de/beaglebone-canbus-python.html)._
+
+Avec les images Debian fournies sur le site officiel, les "devices tree overlays" qui permettent l'utilisation du bus CAN sont installés par défaut.
+
+Ici on utilisera le bus **can0** (pins 19 et 20), mais on peut également utiliser le **can1** (pins 24 et 26).
+
+**Attention :** ces commandes seront valides pour un `/boot/uEnv.txt` configuré correctement. La configuration par défaut est suffisante, mais il est possible qu'elle soit modifiée lors des mises à jour (il peut être demandé l'activation des *robotic capes* lors de la mise à jour avec `apt-get update`, qui remplace alors un configuration fonctionnelle par une incomplète), le backup se trouve généralement dans `/boot/uEnv.txt.backup`.
+
+### Mise en place temporaire (à faire à chaque boot)
+Pour configurer les pins, on utilisera tout simplement la commande `sudo config-pin p9.xx can` en remplacent **xx** par le numéro de pin.
+```bash
+sudo config-pin p9.19 can
+sudo config-pin p9.20 can
+```
+La prochaine étape consiste simplement à activer le bus can.
+```bash
+sudo ip link set can0 up type can bitrate 125000
+sudo ifconfig can0 up
+```
+
+### Mise en place permanente
+Pour éviter de configurer les pins à chaque fois, on peut simplement faire un service qui fait le travail à notre place.
+
+On va donc créer le fichier `/usr/bin/config_pins.sh` à cet effet.
+```bash
+#!/bin/bash
+config-pin p9.19 can
+config-pin p9.20 can
+```
+Puis le rendre exécutable : `sudo chmod a+x /usr/bin/config_pins.sh`.
+
+On écrit ensuite un service dans `/lib/systemd/system/config_pins.service`.
+```
+[Unit]
+Description=Configure pins for CAN0
+After=generic-board-startup.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/config_pins.sh
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Puis on active ce dernier.
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable config_pins.service
+sudo reboot
+```
+
+Pour ce qui est de la configuration du **can0**, il faut également ajouter dans `/etc/network/interfaces` la configuration suivante :
+```
+allow-hotplug can0  
+	iface can0 can static  
+	bitrate 125000
+```
 
 ## Télécharger et compiler le code
 Sur la beagle, il faut tout d'abord cloner le repo.
-```sh
+```bash
 git clone https://github.com/RobotikUTT/Info-2019_BeagleBone_Black.git
 cd Info-2019_BeagleBone_Black
 ```
