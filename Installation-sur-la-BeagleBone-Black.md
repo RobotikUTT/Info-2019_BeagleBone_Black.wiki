@@ -1,5 +1,4 @@
 
-# Installation sur la BeagleBone Black
 Cette page décrit l'installation du code sur la BeagleBone Black avec Debian 9.x. Pour d'autres systèmes d'exploitation, les étapes sont similaires mais des adaptations sont nécéssaires.
 
 ## Installer Debian 9.X
