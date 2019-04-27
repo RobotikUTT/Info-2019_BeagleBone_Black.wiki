@@ -54,6 +54,9 @@ cd developers/
 sudo ./update_bootloader.sh
 ```
 
+### Redimensionner la partition
+Par défaut la partition principale ne fait que 3-4Go, pour l'étendre, suivre la procédure décrite [sur cette page](https://elinux.org/Beagleboard:Expanding_File_System_Partition_On_A_microSD).
+
 ## Installer ROS
 
 _Cette étape peut être passée pour une image contenant déjà ROS._
