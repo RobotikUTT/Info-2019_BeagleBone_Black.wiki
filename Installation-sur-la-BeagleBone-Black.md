@@ -35,9 +35,30 @@ echo "nameserver 8.8.8.8" > /etc/resolv.conf
 route add default gw 192.168.7.1
 ```
 
+### Mettre à jour la beagle
+Pour la suite, il est préférable d'avoir les paquets les plus à jour possible, pour mettre à jour les paquets on peut simplement faire :
+```sh
+sudo apt-get update
+sudo apt-get upgrade
+```
+
+Il est aussi important de mettre à jour le **bootloader uboot**, pour ce faire on peut procéder aux commandes suivantes
+```sh
+# Mise à jour des scripts
+cd /opt/scripts/tools/
+git pull
+
+# Mise à jour du bootloader
+cd developers/
+sudo ./update_bootloader.sh
+```
+
 ## Installer ROS
 
 Cette étape peut être passée pour une image contenant déjà ROS.
+
+## Configurer le bus CAN
+[https://www.thomas-wedemeyer.de/beaglebone-canbus-python.html](https://www.thomas-wedemeyer.de/beaglebone-canbus-python.html)
 
 ## Télécharger et compiler le code
 Sur la beagle, il faut tout d'abord cloner le repo.
