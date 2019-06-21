@@ -10,12 +10,12 @@ Chaque package est développé en C++ ou en python, mais d'autres langages peuve
 
 Le code est structuré ainsi dans le dossier **src/**:
 
-* **ai :** dossier contenant les packages gérant le fonctionnement haut niveau du robot (intelligence artificielle)
+* **ai :** dossier contenant les packages gérant le fonctionnement haut niveau du robot (gestion de l'automatisme)
   - **scheduler :** c'est lui qui est en charge de lire les fichiers d'action et de gérer l'ordre d'éxécution des action, il est démarré et mis en pause par le **controller**
-  - **controller :** en charge de récupérer les entrées importantes (signal de départ, distance pour les arrêts d'urgence) de l'interface et de réagir en conséquence (arrêter ou relancer les actions du **scheduler** par exemple)
+  - **controller :** en charge d'initialiser le robot et de lancer le scheduler
   - **node_watcher :** au coeur du fonctionnement du robot, ce package se charge d'enregistrer les états des autres noeuds et fournit les librairies nécessaires en python et C++ pour s'enregistrer ou récupérer les états des noeuds facilement
   - **action_manager :** il s'agit d'une librairie contenant les classes d'actions ainsi que celles permettant de créer facilement un éxecuteur d'action
-  - **pathfinding :** package en python gérant le pathfinding, datant de l'année précédente, il n'est pas encore intégré dans le fonctionnement du robot
+  - **pathfinder :** gestion du pathfinding volé à l'utc (avec leur consentement) et adapté pour ce projet, l'algorithme utilisé n'est pas optimal (flooding) mais permet de chercher un chemin
 * **interface :** dossier content les packages utiles à la communication entre le haut niveau (packages du dossier **ai**) et les différentes entrées/sorties possible (can, simulation, gpios...)
   - **can_interface :** package faisant le lien entre les messages de l'interface et les frames envoyées via la librairie CAN, chaque type de frame peut être décrit dans le package **interface_description**
   - **gpio_handler :** package gérant la communication par GPIO de la carte BeagleBoneBlack, il s'occupe principalement d'allumer des leds et de récupérer le signal de départ ainsi que le coté duquel le robot commence
