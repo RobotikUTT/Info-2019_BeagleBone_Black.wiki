@@ -25,7 +25,8 @@ Le code est structuré ainsi dans le dossier **src/**:
   - **idle :** mise en pause du robot
   - **reach :** déplacement du robot vers un point, un angle, ou les deux d'un coup
 * **simulation :** en cours d'élaboration, ce dossier est destiné à simuler les entrées/sorties du robot lors d'une éxecution sur une autre machine par exemple
-
+* **lib :** contient quelques utilitaires utilisés par tout le programme (voir page sur les libs)
+ 
 On trouve également dans les dossier **ai** et **interface** des packages *_description ou *_msgs, qui contiennent respectivement des fichiers de données utiles au package (définition de la carte ou des frames CAN par exemple) et les messages utilisés lors de la communication dans ce package (les messages d'**interface** sont par exemple utilisés par les packages d'**ai** pour communiquer et recevoir depuis l'extérieur).
 
 # Process de fonctionnement
