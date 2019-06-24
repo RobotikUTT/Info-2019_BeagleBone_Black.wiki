@@ -15,10 +15,12 @@ Le code est structuré ainsi dans le dossier **src/**:
   - **controller :** en charge d'initialiser le robot et de lancer le scheduler
   - **node_watcher :** au coeur du fonctionnement du robot, ce package se charge d'enregistrer les états des autres noeuds et fournit les librairies nécessaires en python et C++ pour s'enregistrer ou récupérer les états des noeuds facilement
   - **action_manager :** il s'agit d'une librairie contenant les classes d'actions ainsi que celles permettant de créer facilement un éxecuteur d'action
-  - **pathfinder :** gestion du pathfinding volé à l'utc (avec leur consentement) et adapté pour ce projet, l'algorithme utilisé n'est pas optimal (flooding) mais permet de chercher un chemin
+  - **pathfinder :** gestion du pathfinding volé à l'utc (avec leur consentement) et adapté pour ce projet, l'algorithme utilisé n'est pas optimal (flooding) mais permet de chercher un chemin au plus court ou de vérifier qu'il n'en existe pas
 * **interface :** dossier content les packages utiles à la communication entre le haut niveau (packages du dossier **ai**) et les différentes entrées/sorties possible (can, simulation, gpios...)
   - **can_interface :** package faisant le lien entre les messages de l'interface et les frames envoyées via la librairie CAN, chaque type de frame peut être décrit dans le package **interface_description**
+  - **serial_interface :** package similaire à **can_interface**, excepté qu'il communique en série. Permet éventuellement d'étendre la connection lors de connectivité difficile d'un composant avec le bus CAN.
   - **gpio_handler :** package gérant la communication par GPIO de la carte BeagleBoneBlack, il s'occupe principalement d'allumer des leds et de récupérer le signal de départ ainsi que le coté duquel le robot commence
+  - **interface_description :** package externe ([https://github.com/RobotikUTT/Info-2019_Interface](https://github.com/RobotikUTT/Info-2019_Interface) qui contient les différentes trames envoyées entre chaque élément sur le bus CAN (beagle bone, arduinos, stm...)
 * **procedures :** dossier contenant toutes les actions atomiques du robot qui ne peuvent pas être générées autrement, chaque package contient un éxecuteur d'action (_ActionPerformer_) qui gère l'action
   - **idle :** mise en pause du robot
   - **reach :** déplacement du robot vers un point, un angle, ou les deux d'un coup
@@ -29,9 +31,9 @@ On trouve également dans les dossier **ai** et **interface** des packages *_des
 # Process de fonctionnement
 
 Le fonctionnement haut niveau du robot s'effectue à l'aide des étapes suivantes :
-1. Les différents packages utilisés sont lancé par le fichier .launch adapté
+1. Les différents packages utilisés sont lancé par le fichier .launch adapté (*robot*, ou *simulation*)
 2. Les différents packages s'enregistrent auprès du **node_watcher** :
-    - Les actions s'enregistrent généralement directement
+    - Les actions s'enregistrent généralement directement sans attendre d'autres services
     - Le **scheduler** charge les fichiers d'action en un arbre d'actions et extrait la liste d'actions atomiques nécessaires, il attend auprès du **node_watcher** que ces actions s'enregistrent avant de s'enregistrer lui même comme prêt
     - Le **controller** attend que le scheduler soit prêt et que le signal de départ soit donné, une fois ces deux conditions réunies, il indique au **scheduler** de démarrer les actions
 3. Le scheduler lance l'action atomique dans l'arbre des actions qui n'est pas terminée ni en pause et rapporte le plus de point pour le minimum de distance
